@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Business Sales Manager</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f4f4;
+        }
+
+        .container {
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        th {
+            background: #007bff;
+            color: white;
+        }
+
+        #totalSales {
+            margin-top: 20px;
+            font-size: 20px;
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Business Sales Manager</h2>
+
+    <input type="text" id="product" placeholder="Product Name">
+    <input type="number" id="amount" placeholder="Sale Amount">
+    <button onclick="addSale()">Add Sale</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody id="salesTable"></tbody>
+    </table>
+
+    <div id="totalSales">Total Sales: ₹0</div>
+</div>
+
+<script>
+async function loadSales() {
+    const response = await fetch('http://localhost:3000/sales');
+    const sales = await response.json();
+
+    const table = document.getElementById('salesTable');
+    table.innerHTML = '';
+
+    let total = 0;
+
+    sales.forEach(item => {
+        total += item.amount;
+
+        table.innerHTML += `
+            <tr>
+                <td>${item.product}</td>
+                <td>₹${item.amount}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById('totalSales').innerText =
+        `Total Sales: ₹${total}`;
+}
+
+async function addSale() {
+    const product = document.getElementById('product').value;
+    const amount = Number(document.getElementById('amount').value);
+
+    await fetch('http://localhost:3000/sales', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ product, amount })
+    });
+
+    loadSales();
+
+    document.getElementById('product').value = '';
+    document.getElementById('amount').value = '';
+}
+
+loadSales();
+</script>
+
+</body>
+</html>
